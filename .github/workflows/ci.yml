@@ -15,8 +15,13 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v2
-        with:
-          ref: ${{ github.head_ref }}
+
+      - name: Check repository permissions
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -s -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}" | jq -c '{full_name, default_branch, permissions}'
 
       - name: Setup Node.js environment
         uses: actions/setup-node@v2
